@@ -3,7 +3,7 @@ title: "A Brief History of Koinometry"
 date: 2026-09-19
 description: "On the standardization of measurement."
 topics: [fiction]
-selected: false
+selected: true
 ---
 
 **On the standardization of measurement.**
