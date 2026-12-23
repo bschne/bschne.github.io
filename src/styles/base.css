@@ -18,6 +18,9 @@ html {
 }
 
 body {
+  /* the accent, once, as a band across the top of every page */
+  border-top: 3px solid var(--color-accent);
+
   min-height: 100vh;
   line-height: 1.6;
 }

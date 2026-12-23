@@ -40,7 +40,6 @@ const description = `Notes on ${title} by ${creatorShort(creator)}.`;
 
 <Base title={title} description={description}>
   <div class="item-page">
-    <div class="item-rule" aria-hidden="true"></div>
     <main class="item-wrap">
       <article>
         {/* the post header's unit: title, standfirst, meta. Here the
@@ -78,17 +77,11 @@ const description = `Notes on ${title} by ${creatorShort(creator)}.`;
 </Base>
 
 <style>
-  /* the post page's frame: the accent rule spans the container, the item
-     itself sits in the prose column under it */
+  /* the post page's frame: the item sits in the prose column */
   .item-page {
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: var(--space-1) var(--content-padding) var(--space-3);
-  }
-
-  .item-rule {
-    border-top: 1px solid var(--color-accent);
-    margin-bottom: var(--space-3);
+    padding: var(--space-3) var(--content-padding) var(--space-3);
   }
 
   .item-wrap {

@@ -35,7 +35,6 @@ const hasFooter = Astro.slots.has('footer');
   {/* the body face, so it is in flight alongside Inter rather than after it */}
   <link slot="head" rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
   <div class="prose-page">
-    <div class="prose-rule" aria-hidden="true"></div>
     <TableOfContents headings={headings} />
     <main class="prose-wrap">
       <article>
@@ -76,18 +75,10 @@ const hasFooter = Astro.slots.has('footer');
   .prose-page {
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: var(--space-1) var(--content-padding) var(--space-3);
+    padding: var(--space-3) var(--content-padding) var(--space-3);
     display: flex;
     flex-direction: column;
     align-items: center;
-  }
-
-  /* the accent rule under the nav spans the full container; everything
-     about the post itself lives in the column below it */
-  .prose-rule {
-    align-self: stretch;
-    border-top: 1px solid var(--color-accent);
-    margin-bottom: var(--space-3);
   }
 
   /* title, standfirst and meta are one unit: tight steps inside it, then

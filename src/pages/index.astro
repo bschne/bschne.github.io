@@ -1,6 +1,8 @@
 ---
 import '@fontsource-variable/source-serif-4';
 import Editorial from '../layouts/Editorial.astro';
+import { Image } from 'astro:assets';
+import portrait from '../assets/home/portrait.jpg';
 import { getCollection } from 'astro:content';
 import { jekyllPath, formatDate } from '../lib/dates';
 import { nowUpdated, nowSummary } from '../data/now';
@@ -33,8 +35,9 @@ const bio =
 
 <Editorial title="Benjamin Schneider" description={lede}>
   <div slot="header" class="site-header">
-    {/* lede, second line, links: one unit, like a post's header */}
+    {/* greeting, lede, second line, links: one unit, like a post's header */}
     <div class="intro">
+      <h1 class="greeting">Hi, I’m Benjamin!</h1>
       <p class="lede">{rag(lede)}</p>
       <p class="bio">{rag(bio)}</p>
       <nav class="contact-links" aria-label="Elsewhere">
@@ -45,6 +48,19 @@ const bio =
         <a href="https://instagram.com/benjaminschneider">instagram</a>
         <a href="https://linkedin.com/in/schneiderbenjamin">linkedin</a>
       </nav>
+    </div>
+
+    {/* beside the greeting; decorative, since the heading already says who.
+        The frame is an accent outline set off behind the photo, like a print
+        laid slightly askew on its mount. */}
+    <div class="portrait">
+      <Image
+        src={portrait}
+        alt=""
+        widths={[192, 288, 480]}
+        sizes="(max-width: 640px) 96px, 240px"
+        loading="eager"
+      />
     </div>
 
     {/* what's current, as one bar under the bio: the status line and the
@@ -154,8 +170,96 @@ const bio =
   }
 
   /* ── Header ──────────────────────────────────────────────────────
-     lede, second line, links: like title, standfirst, meta in a
-     post header, tight steps inside the unit */
+     Intro and portrait side by side, the Now bar across both. */
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'intro portrait'
+      'now   now';
+    column-gap: var(--space-3);
+  }
+
+  .intro { grid-area: intro; }
+  .now-bar { grid-area: now; }
+
+  .portrait {
+    /* gives way on a mid-width screen before it crowds the intro */
+    --size: clamp(160px, 22vw, 240px);
+    --offset: 10px;
+    grid-area: portrait;
+    /* the photo's own height, not the row's: stretched to a tall intro,
+       the frame drawn to this box would hang below the picture */
+    align-self: start;
+    position: relative;
+    width: var(--size);
+    /* level with the greeting's cap height; room right and below for
+       the frame, so it never reaches past the page edge */
+    margin: 0.5rem var(--offset) var(--offset) 0;
+    isolation: isolate;
+  }
+
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--color-accent);
+    transform: translate(var(--offset), var(--offset));
+    z-index: -1;
+    transition: transform 0.2s ease;
+  }
+
+  /* reaching for it settles the photo onto its frame */
+  @media (hover: hover) {
+    .portrait:hover::after {
+      transform: translate(calc(var(--offset) / 2), calc(var(--offset) / 2));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait::after {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .site-header {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'portrait'
+        'intro'
+        'now';
+    }
+
+    .portrait {
+      --size: 96px;
+      --offset: 6px;
+      margin: 0 0 calc(var(--space-1) + var(--offset));
+    }
+  }
+
+  /* greeting, lede, second line, links: like title, standfirst, meta
+     in a post header, tight steps inside the unit */
+
+  /* the page's title, a step above a post's: the weight the page needs at
+     the top, now that the nav name is small everywhere */
+  .greeting {
+    font-size: clamp(2.125rem, 1.6rem + 2.2vw, 2.875rem);
+    font-weight: var(--weight-semibold);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
+    margin-bottom: 0.75rem;
+  }
+
   .lede {
     font-family: var(--font-serif);
     font-size: var(--text-standfirst);
