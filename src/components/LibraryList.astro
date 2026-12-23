@@ -1,5 +1,7 @@
 ---
+import '@fontsource-variable/source-serif-4';
 import LibraryRow from './LibraryRow.astro';
+import { rag } from '../lib/rehype-rag';
 import { getCollection } from 'astro:content';
 import type { LibraryFilter } from '../lib/library';
 
@@ -61,13 +63,13 @@ const label = (t: string) => t.replace(/-/g, '\u00a0');
 <main class="page-wrap" data-library>
   <header class="library-header">
     <h1>Library</h1>
-    <p class="library-desc">
-      Books and other pieces I enjoyed. Inclusion can mean anything from "this is worth checking out" to "this completely
-      changed how I view the world".
+    {/* lede, then the key to the marks: the front page's header, one size down */}
+    <p class="lede">
+      {rag('Books and other pieces I enjoyed. Inclusion can mean anything from “this is worth checking out” to “this completely changed how I view the world”.')}
     </p>
-    <p class="library-desc">
-    Particularly great ones are marked with an <span class="desc-star">★</span>, ones I wouldn't recommend are
-      greyed out and marked <span class="desc-nope">✗</span>.
+    <p class="key">
+      Particularly great ones are marked with a <span class="desc-star">★</span>, ones I wouldn't recommend are
+      greyed out and marked&nbsp;<span class="desc-nope">✗</span>.
     </p>
 
     <nav class="filters" aria-label="Filter the library">
@@ -145,7 +147,7 @@ const label = (t: string) => t.replace(/-/g, '\u00a0');
 
   {nowItems.length > 0 && (
     <section class="now-section">
-      <h2 class="now-heading">Now</h2>
+      <h2 class="now-heading">Now reading</h2>
       <ul class="row-list">
         {nowItems.map(item => (
           <LibraryRow item={item} hasNote={itemsWithNotes.has(item.id)} hidden={!matches(item.data)} />
@@ -177,14 +179,28 @@ const label = (t: string) => t.replace(/-/g, '\u00a0');
   h1 {
     font-size: var(--text-h1);
     font-weight: var(--weight-medium);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.625rem;
   }
 
-  .library-desc {
-    font-size: var(--text-meta);
+  /* the same lede as the front page's: serif, primary, held to a
+     reading measure; the key under it a step down in sans */
+  .lede {
+    font-family: var(--font-serif);
+    font-size: var(--text-standfirst);
+    line-height: 1.45;
+    color: var(--color-text-primary);
+    max-width: 34em;
+    text-wrap: pretty;
+  }
+
+  .key {
+    margin-top: 0.625rem;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-body);
+    line-height: 1.6;
     color: var(--color-text-secondary);
-    max-width: 62ch;
-    margin-bottom: var(--space-1-5);
+    max-width: 60ch;
+    text-wrap: pretty;
   }
 
   .desc-star {
@@ -253,11 +269,19 @@ const label = (t: string) => t.replace(/-/g, '\u00a0');
     color: var(--color-text-tertiary);
   }
 
+  /* the front page's Now bar: a tinted band that bleeds out by its own
+     padding, so the rows inside keep the columns of the rows below */
   .now-section {
-    border-left: 2px solid var(--color-accent);
-    margin-left: -1rem;
-    padding-left: 1rem;
-    margin-bottom: var(--space-2);
+    --bar-pad: 1.25rem;
+    margin: 0 calc(-1 * var(--bar-pad)) var(--space-2);
+    padding: 0.875rem var(--bar-pad) 0.5rem;
+    background: var(--color-bg-secondary);
+  }
+
+  @media (max-width: 860px) {
+    .now-section {
+      --bar-pad: var(--content-padding);
+    }
   }
 
   /* a section with nothing left in it after filtering is not a section */
@@ -268,8 +292,6 @@ const label = (t: string) => t.replace(/-/g, '\u00a0');
   .now-heading {
     font-size: var(--text-meta);
     font-weight: var(--weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--color-accent);
     margin-bottom: 0.25rem;
   }
