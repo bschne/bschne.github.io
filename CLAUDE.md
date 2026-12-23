@@ -25,9 +25,11 @@ Astro 5 static site (personal blog/portfolio at benjaminschneider.ch). See `docs
 
 **Post URL routing** — `src/pages/[year]/[month]/[day]/[slug].astro`. `getStaticPaths` extracts year/month/day from `post.data.date` and the slug from `post.id` after stripping the date prefix and `.md`.
 
-**Layouts**: `Base.astro` → html shell + fonts; `Editorial.astro` → two-column home layout (named slots: `header`, `main`, `rail`, `below`); `Prose.astro` → single-column reading layout (~680px).
+**Layouts**: `Base.astro` → html shell + fonts; `Editorial.astro` → home layout, the accent rule, then `header` and `main` slots (the front page lays out its own columns inside them); `Prose.astro` → single-column reading layout (~680px).
 
 **Design tokens** (`src/styles/tokens.css`): white `#ffffff` background (near-black `#101011` in dark), orange accent `rgb(255, 77, 6)`, Inter Variable only (via fontsource npm package, self-hosted). Both themes live in the token values themselves: every colour token is a `light-dark(light, dark)` pair, so a theme switch is a switch of `color-scheme` on `:root` and nothing else in the stylesheet knows about it. With no stored preference `:root { color-scheme: light dark }` leaves the system setting in charge; the nav's sun/moon button pins a choice by setting `data-theme="light"|"dark"` on the root and storing it under `localStorage.theme`, which an inline script in `Base.astro` re-applies before first paint so there is no flash. The button is `hidden` in the markup and unhidden by its own script, since without JS it could not switch anything. Which icon shows is the one part of the theme a colour token cannot carry, so it rides along as the `--icon-sun`/`--icon-moon` display pair set beside the `color-scheme` rules. The accent is the only colour that does not move between themes. Hierarchy is carried by weight (`--weight-normal/medium/semibold`) and a four-step grey ramp (`--color-text-primary/secondary/tertiary/quaternary`), not by mixing typefaces.
+
+**Now** — `src/data/now.ts` holds the /now page's date and one-line summary; the page and the front page's Now bar both read it, so bump `nowUpdated` when editing the page. Both also list the library items with `status: now`/`ongoing`.
 
 **Post images** live in `src/assets/posts/<post-slug>/` and are referenced from markdown with *relative* paths (`../../assets/posts/...`) so Astro's asset pipeline processes them. Anything left in `public/` is served verbatim and is *not* optimized.
 

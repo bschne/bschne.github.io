@@ -19,3 +19,17 @@ export function creatorShort(creator: string): string {
   if (names.length === 2) return `${names[0]} & ${names[1]}`;
   return `${names[0]} et al.`;
 }
+
+/**
+ * The same names for a sentence ("by Chris Miller"), where surname-first
+ * reads as a filing card: each name turned round at its comma, joined the
+ * way creatorShort joins them.
+ */
+export function creatorProse(creator: string): string {
+  const names = creatorList(creator).map(name => {
+    const [surname, given] = name.split(',').map(part => part.trim());
+    return given ? `${given} ${surname}` : surname;
+  });
+  if (names.length <= 2) return names.join(' and ');
+  return `${names[0]} et al.`;
+}

@@ -2,8 +2,10 @@
 import '@fontsource-variable/source-serif-4';
 import Editorial from '../layouts/Editorial.astro';
 import { getCollection } from 'astro:content';
-import { jekyllPath } from '../lib/dates';
+import { jekyllPath, formatDate } from '../lib/dates';
+import { nowUpdated, nowSummary } from '../data/now';
 import { rag } from '../lib/rehype-rag';
+import { creatorShort } from '../lib/creators';
 import { getWordCount, getReadingTime, formatReadingTime } from '../lib/reading-time';
 
 const posts = await getCollection('writing', ({ data }) => !data.draft);
@@ -18,7 +20,8 @@ const projects = await getCollection('work');
 projects.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 const library = await getCollection('library');
-const nowReading = library.filter(i => i.data.status === 'now' || i.data.status === 'ongoing');
+const reading = library.filter(i => i.data.status === 'now' || i.data.status === 'ongoing');
+
 
 const lede =
   'I like adding new layers to my mental map of the world, cooking curry from scratch, ' +
@@ -30,7 +33,7 @@ const bio =
 
 <Editorial title="Benjamin Schneider" description={lede}>
   <div slot="header" class="site-header">
-    {/* lede, second line, links: the same three-part unit as a post header */}
+    {/* lede, second line, links: one unit, like a post's header */}
     <div class="intro">
       <p class="lede">{rag(lede)}</p>
       <p class="bio">{rag(bio)}</p>
@@ -44,18 +47,44 @@ const bio =
       </nav>
     </div>
 
-    {/* part of saying who I am, so it sits beside the bio, in the rail's column */}
-    <section class="now">
-      <h2 class="section-label">Now</h2>
-      <p class="rail-text">{rag('Settling into my new role at vivenu, trying to write more and meet interesting people.')}</p>
-      <a href="/now" class="rail-link">more →</a>
+    {/* what's current, as one bar under the bio: the status line and the
+        books in progress, dated together by the /now page */}
+    <section class="now-bar" aria-labelledby="now-label">
+      <div class="now-head">
+        <h2 id="now-label" class="now-label"><a href="/now">Now →</a></h2>
+        <span class="now-updated">
+          updated <time datetime={nowUpdated.toISOString().slice(0, 10)}>{formatDate(nowUpdated)}</time>
+        </span>
+      </div>
+      <div class="now-body">
+        <p class="now-text">{rag(nowSummary)}</p>
+        {reading.length > 0 && (
+          <div class="now-reading">
+            <h3 class="now-sublabel">Reading</h3>
+            <ul class="reading-list">
+              {reading.map(item => (
+                <li>
+                  {item.data.url ? (
+                    <a href={item.data.url} class="item-link">{item.data.title}</a>
+                  ) : (
+                    <span class="item-title">{item.data.title}</span>
+                  )}
+                  <span class="reading-creator"> · {creatorShort(item.data.creator)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   </div>
 
-  <div slot="main">
+  {/* two peers on the same columns as the header, each a label, a short
+      list and a way into the rest */}
+  <div slot="main" class="sections">
     <section class="home-section">
-      <h2 class="section-label">Selected Writing</h2>
-      <ul class="writing-list">
+      <h2 class="section-label">Writing</h2>
+      <ul class="item-list">
         {featuredPosts.map(({ post, readingTime }) => (
           <li>
             <div class="item-line">
@@ -80,7 +109,7 @@ const bio =
 
     <section class="home-section">
       <h2 class="section-label">Work</h2>
-      <ul class="writing-list">
+      <ul class="item-list">
         {projects.slice(0, 4).map(project => (
           <li>
             {project.data.url ? (
@@ -92,25 +121,6 @@ const bio =
           </li>
         ))}
       </ul>
-      <!-- <a href="/work" class="more-link">all →</a> -->
-    </section>
-  </div>
-
-  <div slot="rail">
-    <section class="rail-section">
-      <h2 class="section-label">Library</h2>
-      {nowReading.length > 0 && (
-        <ul class="reading-list">
-          {nowReading.map(item => (
-            <li>
-              <span class="reading-title">{item.data.title}</span>
-              <span class="reading-creator"> · {item.data.creator.split(';')[0]}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p class="rail-text">{rag('A list of books, papers, and other pieces I enjoyed with occasional notes.')}</p>
-      <a href="/library" class="rail-link">library →</a>
     </section>
   </div>
 </Editorial>
@@ -120,22 +130,32 @@ const bio =
      library rows. Section labels sit below both, so they head the
      lists rather than competing with what is in them. */
   .site-header,
-  .home-section,
-  .rail-section {
+  .home-section {
     font-size: var(--text-body);
   }
 
-  /* ── Header ──────────────────────────────────────────────────────
-     The same columns as the grid below, so Now lines up over the rail. */
-  .site-header {
+  /* ── Two columns ─────────────────────────────────────────────────
+     The Now bar and the sections below share one grid, so the reading
+     list sits over Work and the status line over Writing. */
+  .now-body,
+  .sections {
     display: grid;
-    grid-template-columns: 1.7fr 1fr;
-    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
     align-items: start;
   }
 
-  /* lede, second line, links: like title, standfirst, meta in a post
-     header, tight steps inside the unit */
+  @media (max-width: 860px) {
+    .now-body,
+    .sections {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Header ──────────────────────────────────────────────────────
+     lede, second line, links: like title, standfirst, meta in a
+     post header, tight steps inside the unit */
   .lede {
     font-family: var(--font-serif);
     font-size: var(--text-standfirst);
@@ -170,16 +190,93 @@ const bio =
     color: var(--color-accent);
   }
 
-  @media (max-width: 720px) {
-    .site-header {
-      grid-template-columns: 1fr;
-      gap: var(--space-2);
+  /* ── Now bar ─────────────────────────────────────────────────────
+     A tinted band across the full width. It bleeds out by its own
+     padding, so what's inside still starts on the page's left edge
+     and its columns line up with Writing and Work below. */
+  .now-bar {
+    --bar-pad: 1.25rem;
+    margin: var(--space-2) calc(-1 * var(--bar-pad)) 0;
+    padding: 1rem var(--bar-pad) 1.125rem;
+    background: var(--color-bg-secondary);
+  }
+
+  /* on a narrow screen the page padding is all the room there is, so the
+     band takes all of it and runs edge to edge */
+  @media (max-width: 860px) {
+    .now-bar {
+      --bar-pad: var(--content-padding);
     }
   }
 
-  /* ── Section labels ──────────────────────────────────────────────
-     Quieter than the titles under them: a size down, in the label
-     grey, on a hairline that marks where each section starts. */
+  .now-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.625rem;
+    font-size: var(--text-meta);
+  }
+
+  .now-label {
+    font-size: inherit;
+    font-weight: var(--weight-medium);
+  }
+
+  .now-label a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .now-label a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .now-updated {
+    color: var(--color-text-tertiary);
+  }
+
+  .now-body {
+    row-gap: 1rem;
+  }
+
+  .now-text {
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* the reading list's own label sits inline before it, a step quieter
+     than the bar's, so the bar has one heading and not two */
+  .now-reading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .now-sublabel {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-normal);
+    color: var(--color-text-tertiary);
+  }
+
+  .reading-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    line-height: 1.6;
+  }
+
+  .reading-creator {
+    font-size: var(--text-meta);
+    color: var(--color-text-secondary);
+  }
+
+  /* ── Sections ──────────────────────────────────────────────────── */
+  /* quieter than the titles under them: a size down, in the label
+     grey, on a hairline that marks where each section starts */
   .section-label {
     font-size: var(--text-meta);
     font-weight: var(--weight-medium);
@@ -191,21 +288,16 @@ const bio =
     margin-bottom: 1rem;
   }
 
-  .home-section {
-    margin-bottom: var(--space-2);
-  }
-
-  /* ── Main column ─────────────────────────────────────────────────
-     Titles black at the base size, descriptions grey and smaller —
-     the separation is size and colour, never weight. */
-  .writing-list {
+  /* titles black at the base size, descriptions grey and smaller —
+     the separation is size and colour, never weight */
+  .item-list {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     margin-bottom: 1rem;
   }
 
-  .writing-list li {
+  .item-list li {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
@@ -229,14 +321,11 @@ const bio =
     color: var(--color-accent);
   }
 
-  /* held to a reading measure: the main column is far wider than a
-     one-line summary should run */
   .item-desc {
     font-size: var(--text-meta);
     font-weight: var(--weight-normal);
     color: var(--color-text-secondary);
     line-height: 1.55;
-    max-width: 75ch;
     text-wrap: pretty;
   }
 
@@ -262,48 +351,13 @@ const bio =
     color: var(--color-accent);
   }
 
-  .more-link,
-  .rail-link {
+  .more-link {
     font-size: var(--text-meta);
     color: var(--color-text-secondary);
     text-decoration: none;
   }
 
-  .more-link:hover,
-  .rail-link:hover {
+  .more-link:hover {
     color: var(--color-accent);
-  }
-
-  /* ── Rail ────────────────────────────────────────────────────────
-     Same two tiers, a shade quieter. */
-  .rail-section {
-    margin-bottom: var(--space-2);
-  }
-
-  .rail-text {
-    font-size: var(--text-meta);
-    color: var(--color-text-secondary);
-    line-height: 1.55;
-    margin-bottom: 0.5rem;
-    text-wrap: pretty;
-  }
-
-  .reading-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    line-height: 1.4;
-  }
-
-  .reading-title {
-    font-weight: var(--weight-normal);
-    color: var(--color-text-primary);
-  }
-
-  .reading-creator {
-    font-size: var(--text-meta);
-    color: var(--color-text-secondary);
   }
 </style>

@@ -1,14 +1,18 @@
 ---
 import Prose from '../layouts/Prose.astro';
+import { nowUpdated as lastUpdated } from '../data/now';
+import { getCollection } from 'astro:content';
+import { creatorProse } from '../lib/creators';
 
-const lastUpdated = new Date('2026-04-19');
+/* the same in-progress list the front page's Now bar shows */
+const reading = await getCollection('library', ({ data }) => data.status === 'now' || data.status === 'ongoing');
 ---
 
 <Prose title="Now" date={lastUpdated} description="What Benjamin Schneider is up to these days.">
   <p>What I've been up to lately:</p>
 
   <p>
-    <b>Settling into my new role at vivenu.</b>
+    <b>Settling into my new role at vivenu.</b>{' '}
     I joined last November, working on solution architecture for event ticketing.
     My day to day is mainly spent helping customers build on top of our platform,
     and I sometimes work with the dev team on product development.
@@ -19,11 +23,26 @@ const lastUpdated = new Date('2026-04-19');
     Still settling into the new (old) lifestyle but having a great time so far.
   </p>
   <p>
-    <b>Writing More (aspirational).</b>
+    <b>Writing More (aspirational).</b>{' '}
     Reviving this website and trying to write more about what I do, read, and think about.
   </p>
   <p>
-    <b>Community.</b>
+    <b>Community.</b>{' '}
     Looking to connect with more like-minded people again after a few chaotic and busy years.
   </p>
+
+  {reading.length > 0 && (
+    <>
+      <p><b>Reading.</b></p>
+      <ul>
+        {reading.map(item => (
+          <li>
+            {item.data.url ? <a href={item.data.url}>{item.data.title}</a> : <i>{item.data.title}</i>}
+            {' '}by {creatorProse(item.data.creator)}
+          </li>
+        ))}
+      </ul>
+      <p><a href="/library">More in the library →</a></p>
+    </>
+  )}
 </Prose>

@@ -14,15 +14,9 @@ const { title, description } = Astro.props;
     <header class="editorial-header">
       <slot name="header" />
     </header>
-    <div class="editorial-grid">
-      <main class="editorial-main">
-        <slot name="main" />
-      </main>
-      <aside class="editorial-rail">
-        <slot name="rail" />
-      </aside>
-    </div>
-    <slot name="below" />
+    <main class="editorial-main">
+      <slot name="main" />
+    </main>
   </div>
 </Base>
 
@@ -37,20 +31,7 @@ const { title, description } = Astro.props;
   /* symmetric: the same breathing room above the bio and below it */
   .editorial-header {
     padding-top: var(--space-2);
-    padding-bottom: var(--space-2);
+    padding-bottom: var(--space-2-5);
     border-top: 1px solid var(--color-accent);
-  }
-
-  .editorial-grid {
-    display: grid;
-    grid-template-columns: 1.7fr 1fr;
-    gap: var(--space-3);
-  }
-
-@media (max-width: 720px) {
-    .editorial-grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-2);
-    }
   }
 </style>
