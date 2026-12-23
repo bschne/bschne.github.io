@@ -59,25 +59,36 @@ function textNodes(node: Element, out: Text[] = []): Text[] {
   return out;
 }
 
+/** join the last two words of a string, if the pair is short enough */
+function joinLastTwo(value: string): string {
+  const match = /(\S+) (\S+)\s*$/.exec(value);
+  if (!match) return value;
+  if (match[1].length + match[2].length + 1 > MAX_RUN) return value;
+  /* a lone dash or symbol is not a word; leave the rule above to it */
+  if (!/\w/.test(match[1])) return value;
+  const at = match.index + match[1].length;
+  return value.slice(0, at) + NBSP + value.slice(at + 1);
+}
+
 /** join the last two words of a block, if both sit in its final text node */
 function holdLastLine(texts: Text[]) {
   const last = texts[texts.length - 1];
-  if (!last) return;
-  const match = /(\S+) (\S+)\s*$/.exec(last.value);
-  if (!match) return;
-  if (match[1].length + match[2].length + 1 > MAX_RUN) return;
-  /* a lone dash or symbol is not a word; leave the rule above to it */
-  if (!/\w/.test(match[1])) return;
-  const at = match.index + match[1].length;
-  last.value = last.value.slice(0, at) + NBSP + last.value.slice(at + 1);
+  if (last) last.value = joinLastTwo(last.value);
 }
+
+const applyRules = (value: string) =>
+  RULES.reduce((v, [pattern, replacement]) => v.replace(pattern, replacement), value);
+
+/**
+ * The same joins for a plain string set as one block — for text written into
+ * an .astro page, which never passes through the markdown pipeline.
+ */
+export const rag = (value: string): string => joinLastTwo(applyRules(value));
 
 function setBlock(block: Element) {
   const texts = textNodes(block);
   for (const text of texts) {
-    for (const [pattern, replacement] of RULES) {
-      text.value = text.value.replace(pattern, replacement);
-    }
+    text.value = applyRules(text.value);
   }
   holdLastLine(texts);
 }

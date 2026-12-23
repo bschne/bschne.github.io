@@ -1,7 +1,9 @@
 ---
+import '@fontsource-variable/source-serif-4';
 import Editorial from '../layouts/Editorial.astro';
 import { getCollection } from 'astro:content';
-import { jekyllPath, formatDate } from '../lib/dates';
+import { jekyllPath } from '../lib/dates';
+import { rag } from '../lib/rehype-rag';
 import { getWordCount, getReadingTime, formatReadingTime } from '../lib/reading-time';
 
 const posts = await getCollection('writing', ({ data }) => !data.draft);
@@ -17,45 +19,58 @@ projects.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 const library = await getCollection('library');
 const nowReading = library.filter(i => i.data.status === 'now' || i.data.status === 'ongoing');
+
+const lede =
+  'I like adding new layers to my mental map of the world, cooking curry from scratch, ' +
+  'and walking in nature taking pictures of the same views over and over again.';
+const bio =
+  'I (eventually) studied computer science and economics and currently work as a ' +
+  'solution architect at vivenu, a ticketing software company, in Zurich.';
 ---
 
-<Editorial title="Benjamin Schneider" description="I like adding new layers to my mental map of the world, cooking curry from scratch, and walking in nature taking pictures of the same views over and over again.">
+<Editorial title="Benjamin Schneider" description={lede}>
   <div slot="header" class="site-header">
-    <p class="bio">
-      I like adding new layers to my mental map of the world,
-      cooking curry from scratch,
-      and walking in nature taking pictures of the same views over and over again.
-    </p>
-    <p class="bio">
-      I (eventually) studied computer science and economics
-      and currently work as a solution architect at vivenu,
-      a ticketing software company, in Zurich.
-    </p>
-    <p class="bio">
-      Find me around the internet or reach out if you'd like to say hi!
-    </p>
-    <nav class="contact-links">
-      <a href="mailto:mail@benjaminschneider.ch">mail</a>
-      <a href="https://bschne.substack.com/">substack</a>
-      <a href="https://twitter.com/bschne">twitter</a>
-      <a href="https://bsky.app/profile/benjaminschneider.ch">bluesky</a>
-      <a href="https://instagram.com/benjaminschneider">instagram</a>
-      <a href="https://linkedin.com/in/schneiderbenjamin">linkedin</a>
-    </nav>
+    {/* lede, second line, links: the same three-part unit as a post header */}
+    <div class="intro">
+      <p class="lede">{rag(lede)}</p>
+      <p class="bio">{rag(bio)}</p>
+      <nav class="contact-links" aria-label="Elsewhere">
+        <a href="mailto:mail@benjaminschneider.ch">mail</a>
+        <a href="https://bschne.substack.com/">substack</a>
+        <a href="https://twitter.com/bschne">twitter</a>
+        <a href="https://bsky.app/profile/benjaminschneider.ch">bluesky</a>
+        <a href="https://instagram.com/benjaminschneider">instagram</a>
+        <a href="https://linkedin.com/in/schneiderbenjamin">linkedin</a>
+      </nav>
+    </div>
+
+    {/* part of saying who I am, so it sits beside the bio, in the rail's column */}
+    <section class="now">
+      <h2 class="section-label">Now</h2>
+      <p class="rail-text">{rag('Settling into my new role at vivenu, trying to write more and meet interesting people.')}</p>
+      <a href="/now" class="rail-link">more →</a>
+    </section>
   </div>
 
   <div slot="main">
     <section class="home-section">
-      <h2>Selected Writing</h2>
+      <h2 class="section-label">Selected Writing</h2>
       <ul class="writing-list">
         {featuredPosts.map(({ post, readingTime }) => (
           <li>
             <div class="item-line">
-              <a href={jekyllPath(post.data.date, post.id)}>{post.data.title}</a>
-              <span class="item-meta">{formatReadingTime(readingTime)}</span>
+              <a href={jekyllPath(post.data.date, post.id)} class="item-link">{post.data.title}</a>
+              {/* read time · topics, as on /writing and in a post's own header */}
+              <span class="item-meta">
+                {formatReadingTime(readingTime)}
+                {post.data.topics.length > 0 && ' · '}
+                {post.data.topics.map((topic, i) => (
+                  <>{i > 0 && ', '}<a href={`/writing/tag/${topic}`}>{topic.replace(/-/g, '\u00a0')}</a></>
+                ))}
+              </span>
             </div>
             {post.data.description && (
-              <div class="item-desc">{post.data.description}</div>
+              <div class="item-desc">{rag(post.data.description)}</div>
             )}
           </li>
         ))}
@@ -64,16 +79,16 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
     </section>
 
     <section class="home-section">
-      <h2>Work</h2>
+      <h2 class="section-label">Work</h2>
       <ul class="writing-list">
         {projects.slice(0, 4).map(project => (
           <li>
             {project.data.url ? (
-              <a href={project.data.url}>{project.data.title}</a>
+              <a href={project.data.url} class="item-link">{project.data.title}</a>
             ) : (
               <span class="item-title">{project.data.title}</span>
             )}
-            <div class="item-desc">{project.data.summary}</div>
+            <div class="item-desc">{rag(project.data.summary)}</div>
           </li>
         ))}
       </ul>
@@ -83,15 +98,7 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
 
   <div slot="rail">
     <section class="rail-section">
-      <h3>Now</h3>
-      <p class="rail-text">
-        Settling into my new role at vivenu, trying to write more and meet interesting people.
-      </p>
-      <a href="/now" class="rail-link">more →</a>
-    </section>
-
-    <section class="rail-section">
-      <h3>Library</h3>
+      <h2 class="section-label">Library</h2>
       {nowReading.length > 0 && (
         <ul class="reading-list">
           {nowReading.map(item => (
@@ -102,17 +109,16 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
           ))}
         </ul>
       )}
-      <p class="rail-text">A list of books, papers, and other pieces I enjoyed with occasional notes.</p>
+      <p class="rail-text">{rag('A list of books, papers, and other pieces I enjoyed with occasional notes.')}</p>
       <a href="/library" class="rail-link">library →</a>
     </section>
-
   </div>
 </Editorial>
 
 <style>
-  /* Two sizes only, borrowed from the library rows: things at the base
-     size, notes about them a step down. Weight is reserved for the
-     section headers, so nothing inside a list competes with them. */
+  /* Things at the base size, notes about them a step down, as in the
+     library rows. Section labels sit below both, so they head the
+     lists rather than competing with what is in them. */
   .site-header,
   .home-section,
   .rail-section {
@@ -120,19 +126,38 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
   }
 
   /* ── Header ──────────────────────────────────────────────────────
-     Both bio paragraphs read as one block, at full contrast. */
-  .bio {
-    font-weight: var(--weight-normal);
+     The same columns as the grid below, so Now lines up over the rail. */
+  .site-header {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  /* lede, second line, links: like title, standfirst, meta in a post
+     header, tight steps inside the unit */
+  .lede {
+    font-family: var(--font-serif);
+    font-size: var(--text-standfirst);
+    line-height: 1.45;
     color: var(--color-text-primary);
-    max-width: 52ch;
-    margin-bottom: 0.875rem;
-    line-height: 1.65;
+    max-width: 34em;
+    text-wrap: pretty;
+  }
+
+  .bio {
+    margin-top: 0.625rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    max-width: 60ch;
+    text-wrap: pretty;
   }
 
   .contact-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.25rem;
+    margin-top: var(--space-1);
     font-size: var(--text-meta);
     color: var(--color-text-tertiary);
   }
@@ -145,20 +170,29 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
     color: var(--color-accent);
   }
 
-  /* ── Section headers ─────────────────────────────────────────────
-     The only bold, full-black text on the page. */
-  .home-section {
-    margin-bottom: var(--space-2-5);
+  @media (max-width: 720px) {
+    .site-header {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
   }
 
-  .home-section h2,
-  .rail-section h3 {
-    font-size: inherit;
-    font-weight: var(--weight-semibold);
+  /* ── Section labels ──────────────────────────────────────────────
+     Quieter than the titles under them: a size down, in the label
+     grey, on a hairline that marks where each section starts. */
+  .section-label {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
     letter-spacing: 0;
     text-transform: none;
-    color: var(--color-text-primary);
+    color: var(--color-text-tertiary);
+    border-top: 1px solid var(--color-border);
+    padding-top: 0.625rem;
     margin-bottom: 1rem;
+  }
+
+  .home-section {
+    margin-bottom: var(--space-2);
   }
 
   /* ── Main column ─────────────────────────────────────────────────
@@ -177,29 +211,33 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
     gap: 0.15rem;
   }
 
-  .writing-list a,
+  .item-link,
   .item-title {
     font-weight: var(--weight-normal);
     color: var(--color-text-primary);
     line-height: 1.4;
   }
 
-  .writing-list a {
+  .item-link {
     text-decoration: underline;
     text-underline-offset: 0.15em;
     text-decoration-color: transparent;
   }
 
-  .writing-list a:hover {
+  .item-link:hover {
     text-decoration-color: var(--color-accent);
     color: var(--color-accent);
   }
 
+  /* held to a reading measure: the main column is far wider than a
+     one-line summary should run */
   .item-desc {
     font-size: var(--text-meta);
     font-weight: var(--weight-normal);
     color: var(--color-text-secondary);
     line-height: 1.55;
+    max-width: 75ch;
+    text-wrap: pretty;
   }
 
   /* trails the title on the same line; wraps as one unit if it runs out of
@@ -213,6 +251,15 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
     color: var(--color-text-tertiary);
     margin-left: 0.5rem;
     white-space: nowrap;
+  }
+
+  .item-meta a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .item-meta a:hover {
+    color: var(--color-accent);
   }
 
   .more-link,
@@ -238,6 +285,7 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
     color: var(--color-text-secondary);
     line-height: 1.55;
     margin-bottom: 0.5rem;
+    text-wrap: pretty;
   }
 
   .reading-list {
@@ -252,15 +300,6 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
   .reading-title {
     font-weight: var(--weight-normal);
     color: var(--color-text-primary);
-  }
-
-  .reading-list a {
-    text-decoration: none;
-    color: var(--color-text-primary);
-  }
-
-  .reading-list a:hover {
-    color: var(--color-accent);
   }
 
   .reading-creator {
