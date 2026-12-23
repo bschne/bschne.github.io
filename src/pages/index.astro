@@ -65,33 +65,31 @@ const bio =
 
     {/* what's current, as one bar under the bio: the status line and the
         books in progress, dated together by the /now page */}
-    <section class="now-bar" aria-labelledby="now-label">
+    <section class="now-bar now-body" aria-labelledby="now-label">
       <div class="now-head">
         <h2 id="now-label" class="now-label"><a href="/now">Now →</a></h2>
         <span class="now-updated">
           updated <time datetime={nowUpdated.toISOString().slice(0, 10)}>{formatDate(nowUpdated)}</time>
         </span>
       </div>
-      <div class="now-body">
-        <p class="now-text">{rag(nowSummary)}</p>
-        {reading.length > 0 && (
-          <div class="now-reading">
-            <h3 class="now-sublabel">Reading</h3>
-            <ul class="reading-list">
-              {reading.map(item => (
-                <li>
-                  {item.data.url ? (
-                    <a href={item.data.url} class="item-link">{item.data.title}</a>
-                  ) : (
-                    <span class="item-title">{item.data.title}</span>
-                  )}
-                  <span class="reading-creator"> · {creatorShort(item.data.creator)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      <p class="now-text">{rag(nowSummary)}</p>
+      {reading.length > 0 && (
+        <>
+          <h3 class="now-sublabel">Reading</h3>
+          <ul class="reading-list">
+            {reading.map(item => (
+              <li>
+                {item.data.url ? (
+                  <a href={item.data.url} class="item-link">{item.data.title}</a>
+                ) : (
+                  <span class="item-title">{item.data.title}</span>
+                )}
+                <span class="reading-creator"> · {creatorShort(item.data.creator)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   </div>
 
@@ -313,11 +311,27 @@ const bio =
     }
   }
 
+  /* two labels on one line, then the status line and the reading list
+     starting level beneath them; stacked, each label stays over its own */
+  .now-body {
+    grid-template-areas:
+      'head   rlabel'
+      'text   list';
+    row-gap: 0.625rem;
+  }
+
+  @media (max-width: 860px) {
+    .now-body {
+      grid-template-areas: 'head' 'text' 'rlabel' 'list';
+    }
+    .now-sublabel { margin-top: 0.375rem; }
+  }
+
   .now-head {
+    grid-area: head;
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
-    margin-bottom: 0.625rem;
     font-size: var(--text-meta);
   }
 
@@ -340,32 +354,24 @@ const bio =
     color: var(--color-text-tertiary);
   }
 
-  .now-body {
-    row-gap: 1rem;
-  }
-
   .now-text {
+    grid-area: text;
     color: var(--color-text-primary);
     line-height: 1.6;
     text-wrap: pretty;
   }
 
-  /* the reading list's own label sits inline before it, a step quieter
-     than the bar's, so the bar has one heading and not two */
-  .now-reading {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 0.75rem;
-    align-items: baseline;
-  }
-
+  /* a step quieter than the bar's own label, so the bar has one
+     heading and not two */
   .now-sublabel {
+    grid-area: rlabel;
     font-size: var(--text-meta);
     font-weight: var(--weight-normal);
     color: var(--color-text-tertiary);
   }
 
   .reading-list {
+    grid-area: list;
     list-style: none;
     display: flex;
     flex-direction: column;
