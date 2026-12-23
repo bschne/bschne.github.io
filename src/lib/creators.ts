@@ -22,14 +22,16 @@ export function creatorShort(creator: string): string {
 
 /**
  * The same names for a sentence ("by Chris Miller"), where surname-first
- * reads as a filing card: each name turned round at its comma, joined the
- * way creatorShort joins them.
+ * reads as a filing card: each name turned round at its comma. A list
+ * shortens past two the way creatorShort does, unless `all` asks for every
+ * name — which is what an item's own page has the room for.
  */
-export function creatorProse(creator: string): string {
+export function creatorProse(creator: string, { all = false } = {}): string {
   const names = creatorList(creator).map(name => {
     const [surname, given] = name.split(',').map(part => part.trim());
     return given ? `${given} ${surname}` : surname;
   });
   if (names.length <= 2) return names.join(' and ');
-  return `${names[0]} et al.`;
+  if (!all) return `${names[0]} et al.`;
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }

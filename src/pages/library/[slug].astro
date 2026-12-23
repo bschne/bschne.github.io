@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import '../../styles/prose.css';
-import { creatorShort } from '../../lib/creators';
+import { creatorShort, creatorProse } from '../../lib/creators';
+import { formatDate } from '../../lib/dates';
 import { FILTER_ROUTES } from '../../lib/library';
 
 export async function getStaticPaths() {
@@ -21,98 +22,127 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
-const { type, title, creator, status, date, url, topics } = item.data;
+const { type, title, creator, status, date, url, topics, genre, starred, nope } = item.data;
 const sourceHostname = url ? new URL(url).hostname.replace(/^www\./, '') : null;
 const { Content, headings } = await render(item);
 const hasBody = item.body && item.body.trim().length > 0;
 
-const typeLabel: Record<string, string> = {
-  book: 'book', paper: 'paper', essay: 'essay', podcast: 'podcast', film: 'film', course: 'course',
-};
+/* the type names its own filter route, so the meta line is a way back into
+   the shelf; a book with a genre goes to the narrower of the two */
+const typeRoute = Object.entries(FILTER_ROUTES).find(
+  ([, f]) => f.type === type && f.genre === (type === 'book' ? genre : undefined) && !f.starred
+)?.[0];
+const typeLabel = type === 'book' && genre ? genre : type;
+const statusLabel = status === 'now' ? 'reading now' : status === 'ongoing' ? 'ongoing' : null;
 
 const description = `Notes on ${title} by ${creatorShort(creator)}.`;
 ---
 
 <Base title={title} description={description}>
-  <main class="page-wrap">
-    <header class="item-header">
-      <p class="item-back"><a href="/library">← library</a></p>
-      <p class="item-type">{typeLabel[type]}</p>
-      <h1>{title}</h1>
-      <p class="item-creator">{creator}</p>
-      {sourceHostname && (
-        <p class="item-link">
-          <a href={url} target="_blank" rel="noopener">↗ {sourceHostname}</a>
-        </p>
-      )}
-      {status !== 'done' && (
-        <p class="item-status">{status}</p>
-      )}
-    </header>
+  <div class="item-page">
+    <div class="item-rule" aria-hidden="true"></div>
+    <main class="item-wrap">
+      <article>
+        {/* the post header's unit: title, standfirst, meta. Here the
+            standfirst is who made it, and the meta what kind of thing it is */}
+        <header class="item-header">
+          <h1>{title}</h1>
+          <p class="standfirst">by {creatorProse(creator, { all: true })}</p>
+          <p class="item-meta">
+            <span>{typeRoute ? <a href={`/library/${typeRoute}`}>{typeLabel}</a> : typeLabel}</span>
+            {statusLabel && <span class="is-current">{statusLabel}</span>}
+            {starred && <span class="is-starred"><a href="/library/starred">★ starred</a></span>}
+            {nope && <span>✗ not recommended</span>}
+            {date && <span><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></span>}
+            {topics.length > 0 && (
+              <span>
+                {topics.map((topic, i) => (
+                  <>{i > 0 && ', '}<a href={`/library/topic/${topic}`}>{topic.replace(/-/g, '\u00a0')}</a></>
+                ))}
+              </span>
+            )}
+            {sourceHostname && (
+              <span><a href={url} target="_blank" rel="noopener">↗ {sourceHostname}</a></span>
+            )}
+          </p>
+        </header>
 
-    {hasBody && (
-      <div class="prose item-note">
-        <Content />
-      </div>
-    )}
-  </main>
+        {hasBody && (
+          <div class="prose">
+            <Content />
+          </div>
+        )}
+      </article>
+    </main>
+  </div>
 </Base>
 
 <style>
-  .page-wrap {
-    max-width: 680px;
+  /* the post page's frame: the accent rule spans the container, the item
+     itself sits in the prose column under it */
+  .item-page {
+    max-width: var(--max-width);
     margin: 0 auto;
-    padding: var(--space-2) var(--content-padding) var(--space-3);
+    padding: var(--space-1) var(--content-padding) var(--space-3);
   }
 
-  .item-back {
-    font-size: var(--text-meta);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-1);
+  .item-rule {
+    border-top: 1px solid var(--color-accent);
+    margin-bottom: var(--space-3);
   }
-  .item-back a { text-decoration: none; }
-  .item-back a:hover { color: var(--color-accent); }
 
-  .item-type {
-    font-size: var(--text-label);
-    text-transform: lowercase;
-    letter-spacing: 0.06em;
-    color: var(--color-text-tertiary);
-    margin-bottom: 0.375rem;
+  .item-wrap {
+    max-width: var(--prose-measure);
+    margin: 0 auto;
+  }
+
+  /* title, standfirst and meta as one unit, set as a post's header is,
+     then the one large step down to the note */
+  .item-header {
+    margin-bottom: var(--space-3);
   }
 
   h1 {
-    font-size: var(--text-h1);
-    font-weight: 500;
-    line-height: 1.2;
-    margin-bottom: 0.375rem;
+    font-size: var(--text-post-title);
+    font-weight: var(--weight-semibold);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
-  .item-creator {
-    font-size: var(--text-meta);
+  .standfirst {
+    margin-top: 0.625rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-standfirst);
+    line-height: 1.4;
     color: var(--color-text-secondary);
-    margin-bottom: 0.5rem;
+    text-wrap: pretty;
   }
 
-  .item-link a {
+  .item-meta {
+    margin-top: var(--space-1);
     font-size: var(--text-meta);
-    color: var(--color-text-secondary);
+    color: var(--color-text-tertiary);
+  }
+
+  .item-meta > * + *::before {
+    content: '·';
+    margin-inline: 0.5em;
+    color: var(--color-text-quaternary);
+  }
+
+  .item-meta a {
+    color: inherit;
     text-decoration: none;
   }
-  .item-link a:hover { color: var(--color-accent); }
 
-  .item-status {
-    display: inline-block;
-    font-size: var(--text-label);
-    text-transform: lowercase;
-    letter-spacing: 0.06em;
+  .item-meta a:hover {
     color: var(--color-accent);
-    margin-top: 0.25rem;
   }
 
-  .item-note {
-    margin-top: var(--space-2);
-    padding-top: var(--space-1);
-    border-top: 0.5px solid var(--color-border);
+  .is-current,
+  .is-starred a {
+    color: var(--color-accent);
   }
 </style>
