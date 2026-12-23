@@ -62,6 +62,7 @@ const fullTitle = title === siteName ? title : `${title} — ${siteName}`;
     {image && <meta name="twitter:image" content={image.url} />}
     <link rel="canonical" href={Astro.url} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Benjamin Schneider" href="/rss.xml" />
     {/* The full-bleed images and the marginal rails are sized against 100vw,
         which counts the scrollbar track the page cannot actually use. Publish
