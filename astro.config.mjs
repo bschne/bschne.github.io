@@ -3,6 +3,7 @@ import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import { rehypeProseImages } from './src/lib/rehype-prose-images';
 import { rehypeDropcap } from './src/lib/rehype-dropcap';
+import { rehypeRag } from './src/lib/rehype-rag';
 
 export default defineConfig({
   site: 'https://benjaminschneider.ch',
@@ -16,8 +17,9 @@ export default defineConfig({
   },
   markdown: {
     /* rehypeDropcap runs second: the opening paragraph it looks for is the
-       first one rehypeProseImages has not already turned into a figure */
-    processor: unified({ rehypePlugins: [rehypeProseImages, rehypeDropcap] }),
+       first one rehypeProseImages has not already turned into a figure.
+       rehypeRag runs last, so captions are already figcaptions when it sets them */
+    processor: unified({ rehypePlugins: [rehypeProseImages, rehypeDropcap, rehypeRag] }),
   },
   redirects: {
     '/bookshelf': { status: 301, destination: '/library' },
