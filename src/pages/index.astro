@@ -10,10 +10,7 @@ posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const selectedPosts = posts.filter(p => p.data.selected);
 const featuredPosts = (selectedPosts.length >= 4 ? selectedPosts : posts)
   .slice(0, 4)
-  .map(post => {
-    const wordCount = getWordCount(post.body ?? '');
-    return { post, wordCount, readingTime: getReadingTime(wordCount) };
-  });
+  .map(post => ({ post, readingTime: getReadingTime(getWordCount(post.body ?? '')) }));
 
 const projects = await getCollection('work');
 projects.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -51,11 +48,11 @@ const nowReading = library.filter(i => i.data.status === 'now' || i.data.status 
     <section class="home-section">
       <h2>Selected Writing</h2>
       <ul class="writing-list">
-        {featuredPosts.map(({ post, wordCount, readingTime }) => (
+        {featuredPosts.map(({ post, readingTime }) => (
           <li>
             <div class="item-line">
               <a href={jekyllPath(post.data.date, post.id)}>{post.data.title}</a>
-              <span class="item-meta">{`${wordCount.toLocaleString()} words · ${formatReadingTime(readingTime)}`}</span>
+              <span class="item-meta">{formatReadingTime(readingTime)}</span>
             </div>
             {post.data.description && (
               <div class="item-desc">{post.data.description}</div>

@@ -1,23 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TopicList from '../../components/TopicList.astro';
 import SubscribeNote from '../../components/SubscribeNote.astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { jekyllPath, formatDateShort } from '../../lib/dates';
 import { getWordCount, formatReadingTime, getReadingTime } from '../../lib/reading-time';
 
 const posts = await getCollection('writing', ({ data }) => !data.draft);
 posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-// Calculate word counts and reading times
-const postsWithMeta = await Promise.all(
-  posts.map(async (post) => {
-    const { remarkPluginFrontmatter } = await render(post);
-    const wordCount = getWordCount(post.body);
-    const readingTime = getReadingTime(wordCount);
-    return { post, wordCount, readingTime };
-  })
-);
+const postsWithMeta = posts.map(post => ({
+  post,
+  readingTime: getReadingTime(getWordCount(post.body ?? '')),
+}));
 ---
 
 <Base title="Writing" description="Essays and notes by Benjamin Schneider.">
@@ -28,7 +22,7 @@ const postsWithMeta = await Promise.all(
     </header>
 
     <ul class="post-list">
-      {postsWithMeta.map(({ post, wordCount, readingTime }) => (
+      {postsWithMeta.map(({ post, readingTime }) => (
         <li class="post-row">
           <time class="post-date" datetime={post.data.date.toISOString()}>
             {formatDateShort(post.data.date)}
@@ -38,7 +32,14 @@ const postsWithMeta = await Promise.all(
               <a href={jekyllPath(post.data.date, post.id)} class="post-title">
                 {post.data.title}
               </a>
-              <span class="post-meta">{`${wordCount.toLocaleString()} words · ${formatReadingTime(readingTime)}`}</span>
+              {/* read time · topics, as in a post's own header */}
+              <span class="post-meta">
+                {formatReadingTime(readingTime)}
+                {post.data.topics.length > 0 && ' · '}
+                {post.data.topics.map((topic, i) => (
+                  <>{i > 0 && ', '}<a href={`/writing/tag/${topic}`}>{topic.replace(/-/g, '\u00a0')}</a></>
+                ))}
+              </span>
             </div>
             {post.data.description && (
               <p class="post-desc">{post.data.description}</p>
@@ -125,8 +126,13 @@ const postsWithMeta = await Promise.all(
     white-space: nowrap;
   }
 
-  .post-topics {
-    margin-top: 0.25rem;
+  .post-meta a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-meta a:hover {
+    color: var(--color-accent);
   }
 
   @media (max-width: 480px) {
