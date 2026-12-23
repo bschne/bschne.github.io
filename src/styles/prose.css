@@ -15,6 +15,12 @@
   margin-bottom: 1.25em;
 }
 
+/* the header already ends on the page's one large step; a post that opens on
+   a section heading shouldn't add the heading's own on top of it */
+.prose > :first-child {
+  margin-top: 0;
+}
+
 /* the column changes width with the screen, so the rag is the browser's to
    set: pretty weighs the last few lines together instead of filling each
    greedily, which is what keeps a paragraph off a one-word last line and a

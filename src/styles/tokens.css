@@ -82,7 +82,10 @@
      the line around 75 characters, and the headings move with it so the
      steps above the body stay the same size */
   --text-prose: 1rem;
-  --text-prose-h1: 1.5rem;
+  /* a post's own title sits a clear step above its section headings, and
+     its standfirst between the body and the h2 */
+  --text-post-title: clamp(1.75rem, 1.35rem + 1.6vw, 2.125rem);
+  --text-standfirst: 1.1875rem;
   --text-prose-h2: 1.25rem;
   --text-prose-h3: 1.125rem;
   --text-meta: 0.8125rem;

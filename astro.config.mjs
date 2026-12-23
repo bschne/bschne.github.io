@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import { rehypeProseImages } from './src/lib/rehype-prose-images';
 import { rehypeDropcap } from './src/lib/rehype-dropcap';
 import { rehypeRag } from './src/lib/rehype-rag';
+import { rehypeStandfirst } from './src/lib/rehype-standfirst';
 
 export default defineConfig({
   site: 'https://benjaminschneider.ch',
@@ -18,8 +19,10 @@ export default defineConfig({
   markdown: {
     /* rehypeDropcap runs second: the opening paragraph it looks for is the
        first one rehypeProseImages has not already turned into a figure.
-       rehypeRag runs last, so captions are already figcaptions when it sets them */
-    processor: unified({ rehypePlugins: [rehypeProseImages, rehypeDropcap, rehypeRag] }),
+       rehypeRag runs after both, so captions are already figcaptions when it
+       sets them. rehypeStandfirst lifts the standfirst into the header last,
+       so it leaves with its no-break spaces */
+    processor: unified({ rehypePlugins: [rehypeProseImages, rehypeDropcap, rehypeRag, rehypeStandfirst] }),
   },
   redirects: {
     '/bookshelf': { status: 301, destination: '/library' },

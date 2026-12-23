@@ -21,12 +21,12 @@ import { dropcap } from './dropcaps';
  * drawn capital in either would be a cap on something that is not an essay.
  */
 
-const WRITING = /[\\/]src[\\/]content[\\/]writing[\\/]/;
+export const WRITING = /[\\/]src[\\/]content[\\/]writing[\\/]/;
 
 const isBlank = (node: ElementContent) => node.type === 'text' && node.value.trim() === '';
 
 /** a paragraph holding nothing but one bold run: the standfirst under a title */
-function isStandfirst(paragraph: Element) {
+export function isStandfirst(paragraph: Element) {
   const children = paragraph.children.filter(child => !isBlank(child));
   return (
     children.length === 1 &&

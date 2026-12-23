@@ -21,7 +21,9 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+// set by rehype-standfirst.ts when the post opens on a bold summary line
+const standfirst = remarkPluginFrontmatter.standfirst as string | undefined;
 
 const wordCount = getWordCount(post.body);
 const readingTime = getReadingTime(wordCount);
@@ -31,6 +33,7 @@ const ogImage = await getPostOgImage(post, Astro.site!);
 <Prose
   title={post.data.title}
   description={post.data.description}
+  standfirst={standfirst}
   image={ogImage}
   type="article"
   date={post.data.date}
