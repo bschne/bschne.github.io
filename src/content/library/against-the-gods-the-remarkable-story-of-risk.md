@@ -13,4 +13,4 @@ inline: true
 
 A sweeping history of the theory of probability and its application to managing risk and uncertainty.
 I wanted to love this because the topic is right up my alley and I like what it aspires to do.
-Unfortunately the books is very disorganized and quite badly written.
+Unfortunately the book is very disorganized and quite badly written.

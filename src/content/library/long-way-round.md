@@ -20,5 +20,5 @@ Secondly, there's the increasing professionalism of the endeavour between season
 driven (I assume) both by the production team gaining experience,
 and by the publicity stakes of something going wrong increasing.
 People online apparently thought the second season was more boring than the first (I agree),
-for which some blamed the fact that their wives joined them for a bit.
+for which some blamed the fact that McGregor's wife joined them for a bit.
 I don't agree with that part: I'm fairly convinced things just got generally less adventurous because of the factors mentioned above.

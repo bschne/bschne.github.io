@@ -13,9 +13,9 @@ Accompanies the Berliner Philharmoniker (under Rattle) on a concert tour in Asia
 On a recent re-watch (I'd first seen it in cinema when it came out),
 I was pretty struck by how open everyone was about some rather personal topics,
 and how much the musicians' varied characters came through.
-They spoke quite openly about some relatively personal topics like struggling with perfectionism,
+They spoke freely about things like struggling with perfectionism,
 competitiveness, personal insecurities, and what motivates and fascinates them about the music.
-It seemed to me like that kind of openness (I get the same feeling from archival TV segments sometimes) had become more rare in the intervening 20 odd years,
+It seemed to me like that kind of openness (I get the same feeling from archival TV segments sometimes) had become more rare in the intervening 20-odd years,
 which seems paradoxical given how much of a topic e.g. mental health is on the internet today.
 I'm not quite sure if people are more cautious about speaking on camera due to the feeling anything could become a viral clip drawing collective ire or judgment,
 or if it's just the fact that there's now a ready-made script to adopt for any given issue you might face instead of just sharing your own unfiltered feelings.
